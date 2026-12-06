@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#231A1D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Masaż">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<title>Voucher na masaż</title>
+<style>
+  :root{
+    --bg:#231A1D;--card:#2B2023;--line:#3A2C2F;--line2:#5A4540;--ink:#F4E9E1;--muted:#B9A79E;--soft:#D9C4B8;
+    --amber:#E2A86B;--amber-ink:#2A1A10;--warn-bg:#3B2620;--warn:#EBC3A8;--rose:#D49A86;--credit-bg:#33241F;--credit-line:#5A4030;
+    color-scheme:dark;
+    --serif:"Cormorant Garamond",Georgia,serif;--sans:Jost,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  button,input{font:inherit}
+  .wrap{max-width:430px;min-height:100svh;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:500;color:var(--muted)}
+  .mark{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--amber)}
+  .valid{font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+  .eyebrow{margin:26px 0 4px;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;font-weight:500;color:var(--amber)}
+  h1{margin:0;font-family:var(--serif);font-weight:500;font-size:42px;line-height:1.05;letter-spacing:-.5px}
+  .lead{margin:6px 0 0;font-size:14px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:24px}
+  .ringcard{margin:18px 0 16px;padding:18px 18px 16px;display:flex;flex-direction:column;align-items:center}
+  .ring{position:relative;width:190px;height:190px}
+  .ring svg{transform:rotate(-90deg)}
+  .ringtxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .cap{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+  .num{font-family:var(--serif);font-weight:500;font-variant-numeric:lining-nums tabular-nums;line-height:1.05}
+  .small{font-size:13px;color:var(--muted)}
+  .italic{font-family:var(--serif);font-style:italic;color:var(--soft)}
+  .btn{width:100%;min-height:56px;border-radius:16px;border:none;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;text-decoration:none;transition:transform .15s}
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.6}
+  .primary{background:var(--amber);color:var(--amber-ink)}
+  .light{background:var(--ink);color:var(--bg)}
+  .ghost{background:transparent;border:1px solid var(--line2);color:var(--ink);min-height:50px;font-size:15px;font-weight:400}
+  .mt10{margin-top:10px}.mt16{margin-top:16px}
+  .sechead{display:flex;justify-content:space-between;align-items:baseline;margin:24px 2px 6px}
+  .sechead span:first-child{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:500;color:var(--muted)}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);font-size:14px}
+  .row:last-child{border-bottom:0}
+  .row .d{color:var(--muted)}
+  .row b{font-weight:500}
+  .empty{padding:18px;border:1px dashed var(--line2);border-radius:16px;text-align:center;font-family:var(--serif);font-size:21px;line-height:1.25;color:var(--soft);margin-top:4px}
+  .book{margin:24px 0 0;padding:18px;display:flex;gap:14px;align-items:flex-start;border-radius:20px}
+  .book.ok{border-color:var(--credit-line)}
+  .bookicon{flex:none;width:42px;height:42px;border-radius:14px;background:var(--line);display:flex;align-items:center;justify-content:center;color:var(--amber)}
+  .book p{margin:0}
+  .book .t{font-size:15px;font-weight:500}
+  .book .s{margin:4px 0 8px;font-size:13px;line-height:1.45;color:var(--muted)}
+  .linkbtn{background:none;border:none;padding:0;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .notice{margin-top:12px;padding:13px 15px;background:var(--warn-bg);border-radius:14px;font-size:13px;line-height:1.45;color:var(--warn)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+  .two .btn{min-height:50px;font-size:15px}
+  .mini{margin-top:16px;padding:22px 20px;text-align:center}
+  .session{position:relative;margin:26px 0 20px;padding:34px 20px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
+  .session.credit{background:var(--credit-bg);border-color:var(--credit-line)}
+  .halo{position:absolute;border-radius:50%;border:1px solid var(--line);left:50%;transform:translateX(-50%)}
+  .halo.h1{width:300px;height:300px;top:-10px;animation:breathe 6s ease-in-out infinite}
+  .halo.h2{width:230px;height:230px;top:25px;border-color:#4A3834;animation:breathe 6s ease-in-out infinite reverse}
+  .credit .halo{display:none}
+  @keyframes breathe{0%,100%{transform:translateX(-50%) scale(1);opacity:.7}50%{transform:translateX(-50%) scale(1.06);opacity:1}}
+  .pill{position:relative;display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:20px;background:var(--line);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:500;color:var(--amber)}
+  .credit .pill{background:#46322A}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+  .rel{position:relative}
+  .ded{margin:28px 0 0;text-align:center;font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.3;color:var(--soft)}
+  .grow{flex-grow:1}
+  .center{text-align:center}
+  .art{width:100px;height:100px;margin:26px auto 18px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center}
+  .art div{width:80px;height:80px;border-radius:50%;border:1px solid var(--amber);display:flex;align-items:center;justify-content:center;color:var(--amber)}
+  .art.exp div{border-color:var(--rose);color:var(--rose)}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0;text-align:left}
+  .stat{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 13px}
+  .stat.wide{grid-column:1/-1}
+  .stat p{margin:0}
+  .stat .l{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .stat .v{margin-top:3px;font-size:16px;font-weight:500}
+  .screen{min-height:65svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .loader{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--amber);animation:spin 1s linear infinite;margin-bottom:24px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;padding:10px 16px;border-radius:12px;max-width:90%;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+  .toast.on{opacity:1}
+  .admin{margin-top:32px;padding:20px 18px;background:#1C1517;border:1px dashed var(--line2);border-radius:20px}
+  .admin h2{margin:0;font-family:var(--serif);font-weight:500;font-size:30px}
+  .admin h3{margin:22px 0 4px;font-size:15px;font-weight:500}
+  .admin label{display:block;margin-top:10px;font-size:12px;color:var(--muted)}
+  .admin input{width:100%;height:44px;padding:0 12px;background:var(--card);border:1px solid #4A3834;border-radius:12px;color:var(--ink);font-size:15px;margin-top:6px}
+  .admin .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--soft)}
+  .line{display:flex;gap:8px;align-items:flex-end}
+  .line > *{min-width:0}
+  .sbtn{flex:none;height:44px;padding:0 16px;border-radius:12px;background:transparent;border:1px solid var(--line2);color:var(--ink);font-size:14px;cursor:pointer}
+  .sbtn.p{background:var(--amber);border:none;color:var(--amber-ink);font-weight:500}
+  .sbtn.danger{border-color:#6B4436;color:#E3A896;height:auto;min-height:46px;padding:8px 10px;line-height:1.25;font-size:13px}
+  .del{background:none;border:none;color:#E3A896;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
+  .hide{display:none!important}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.5 2.5 3 4 3 6.5A3 3 0 0 1 9 9.5C9 7 10.5 5.5 12 3z"/><path d="M8 14h8v7H8z"/></svg></span>chwila dla Ciebie</div>
+    <span class="valid" id="valid">Ważny do 31.12.2027</span>
+  </header>
+
+  <div id="vLoad" class="screen">
+    <div class="loader"></div>
+    <p class="eyebrow" style="margin-top:0">Chwileczkę</p>
+    <h1 style="font-size:36px">Przygotowujemy<br>Twój prezent</h1>
+    <p class="lead">Już za moment będzie gotowy.</p>
+  </div>
+
+  <div id="vErr" class="screen hide">
+    <div class="art exp" style="width:64px;height:64px;margin:0 0 24px;border:none"><div style="width:64px;height:64px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></div></div>
+    <p class="eyebrow" style="margin-top:0;color:var(--rose)">Nie udało się otworzyć prezentu</p>
+    <h1 style="font-size:36px">Coś poszło<br>nie tak.</h1>
+    <p class="lead" id="errTxt" style="max-width:280px;line-height:1.5;margin-top:12px"></p>
+    <button class="btn ghost mt16" style="margin-top:26px" onclick="location.reload()">Spróbuj ponownie</button>
+  </div>
+
+  <div id="vMain" class="hide">
+    <p class="eyebrow" id="hEye"></p>
+    <h1 id="hTitle"></h1>
+    <p class="lead" id="hLead"></p>
+
+    <div id="idleBox">
+      <div id="bookBox"></div>
+      <div id="ringCard" class="card ringcard">
+        <div class="ring">
+          <svg width="190" height="190" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#3A2C2F" stroke-width="2"/><circle id="ring" cx="50" cy="50" r="46" fill="none" stroke="#E2A86B" stroke-width="2" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg>
+          <div class="ringtxt"><span class="cap">pozostały czas</span><span class="num" id="leftBig" style="font-size:50px">5:00:00</span><span class="small" id="leftSub">z 5:00:00</span></div>
+        </div>
+        <p class="italic" style="margin:10px 0 0;font-size:17px">Ten czas należy tylko do Ciebie.</p>
+      </div>
+      <div id="miniCard" class="card mini hide">
+        <p class="cap" style="margin:0">Do Twojej dyspozycji</p>
+        <p class="num" id="miniBig" style="margin:6px 0 2px;font-size:52px">5:00:00</p>
+        <p class="small" style="margin:0">pozostało z pięciu godzin</p>
+      </div>
+      <button id="startBtn" class="btn primary mt16"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Start masażu</button>
+      <button id="resvBtn" class="btn ghost mt10"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E2A86B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Rezerwuję masaż na dziś wieczór</button>
+      <div id="histBox">
+        <div class="sechead"><span>Historia</span><span class="small" id="histCount"></span></div>
+        <div id="hist"></div>
+      </div>
+    </div>
+
+    <div id="runBox" class="hide">
+      <div id="sessCard" class="card session">
+        <div class="halo h1"></div><div class="halo h2"></div>
+        <span class="pill"><span class="dot"></span><span id="pillTxt">Masaż w toku</span></span>
+        <span class="num rel" id="sessT" style="margin-top:18px;font-size:76px;line-height:1">0:00:00</span>
+        <span class="rel" id="sessRem" style="margin-top:10px;font-size:14px;color:var(--muted)"></span>
+        <span class="rel small" id="sessAuto" style="margin-top:4px;font-size:12px"></span>
+        <p class="rel italic hide" id="sessCredit" style="margin:14px 0 0;font-size:21px;color:#E8C9A6">Widocznie było Ci bardzo dobrze.</p>
+      </div>
+      <button id="stopBtn" class="btn light"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>Koniec masażu</button>
+    </div>
+  </div>
+
+  <div id="vEnd" class="hide center">
+    <div class="art" id="endArt"><div id="endIcon"></div></div>
+    <p class="eyebrow" id="endEye" style="margin-top:0"></p>
+    <h1 id="endT"></h1>
+    <div id="endP"></div>
+    <div class="stats" id="stats"></div>
+    <button class="btn primary" id="moreBtn">Poproś o dokładkę</button>
+    <p id="moreOk" style="font-size:13px;color:var(--amber);min-height:18px;margin:12px 0 0"></p>
+  </div>
+
+  <div class="grow"></div>
+  <p class="ded" id="ded">Dla Ciebie, z miłością. J.</p>
+
+  <div id="adminBox" class="admin hide">
+    <div class="line" style="justify-content:space-between;align-items:baseline"><h2>Panel J.</h2><span class="cap">widok prywatny</span></div>
+    <div class="card" style="margin-top:14px;padding:4px 16px;border-radius:18px" id="aStatus"></div>
+    <h3>Powiadomienia</h3>
+    <label for="aPhone">Twój numer (awaryjne „Zadzwoń” i SMS)</label>
+    <div class="line"><input id="aPhone" type="tel" inputmode="tel" placeholder="np. 600 100 200"><button class="sbtn p" id="aPhoneSave">Zapisz</button></div>
+    <label>Temat ntfy (zasubskrybuj w aplikacji ntfy)</label>
+    <div class="line"><input id="aTopic" class="mono" readonly><button class="sbtn" id="aTest">Test</button></div>
+    <h3>Link dla żony (jest w kodzie QR)</h3>
+    <div class="line"><input id="aLink" class="mono" readonly><button class="sbtn" id="aCopy">Kopiuj</button></div>
+    <h3>Dodaj sesję ręcznie</h3>
+    <div class="line">
+      <label style="flex:1.4">Data<input id="aDate" type="date"></label>
+      <label style="flex:1">Minuty<input id="aMin" type="number" min="1" max="300" placeholder="30"></label>
+    </div>
+    <button class="btn ghost mt10" id="aAdd" style="min-height:46px;font-size:14px">Dodaj sesję</button>
+    <div class="two" style="margin-top:18px">
+      <button class="sbtn danger" id="aCancelRun">Przerwij sesję bez liczenia</button>
+      <button class="sbtn danger" id="aClearResv">Usuń rezerwację</button>
+    </div>
+    <h3>Sesje</h3>
+    <div id="aSess"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* ===================== KONFIGURACJA ===================== */
+// 1) Klucze Firebase (projekt masaz-373c4)
+const firebaseConfig = {
+  apiKey: "AIzaSyAMeD3XLUAYwB-JmgwVZMIXO36Q3R9q7Po",
+  authDomain: "masaz-373c4.firebaseapp.com",
+  projectId: "masaz-373c4",
+  storageBucket: "masaz-373c4.firebasestorage.app",
+  messagingSenderId: "898285984111",
+  appId: "1:898285984111:web:0808e4c36398f2ab54309a"
+};
+// 2) Ustawienia vouchera (nie musisz zmieniać)
+const CONFIG = {
+  totalSec: 5 * 3600,            // 5 godzin
+  validUntil: "2027-12-31",      // po tej dacie niewykorzystany czas przepada
+  autoStopSec: 2 * 3600,         // automatyczny stop po 2 godzinach
+  adminHash: "ce0a4368acdd159a74221efc381c9632349f9721bb6ca996ceba6925656979d3",
+  ntfyServer: "https://ntfy.sh"
+};
+/* ======================================================== */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, onSnapshot, runTransaction, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const TZ = "Europe/Warsaw";
+const RING = 289.03;
+const todayStr = () => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(new Date());
+const dateOf = ms => new Date(ms).toLocaleDateString("pl-PL", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric" });
+const timeOf = ms => new Date(ms).toLocaleTimeString("pl-PL", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+function hms(s) { s = Math.abs(Math.round(s)); return Math.floor(s / 3600) + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function dur(s) { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + " h " + String(m).padStart(2, "0") : m) + " min " + String(x).padStart(2, "0") + " s"; }
+function durShort(s) { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + " godz. " + String(m).padStart(2, "0") + " min" : Math.max(1, m) + " min"; }
+function plural(n, a, b, c) { const d = n % 10, dd = n % 100; return n === 1 ? a : (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) ? b : c; }
+let toastT; function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), 2800); }
+function show(v) { ["vLoad", "vErr", "vMain", "vEnd"].forEach(id => $(id).classList.toggle("hide", id !== v)); $("ded").classList.toggle("hide", v === "vLoad" || v === "vErr"); }
+function fail(t) { $("errTxt").textContent = t; show("vErr"); }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function setText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
+
+const vd = CONFIG.validUntil.split("-"); const VALID_TXT = vd[2] + "." + vd[1] + "." + vd[0];
+$("valid").textContent = "Ważny do " + VALID_TXT;
+
+// --- ID vouchera z linku (zapamiętywany na wypadek otwarcia bez parametru)
+const params = new URLSearchParams(location.search);
+let VID = params.get("v");
+try { if (VID) localStorage.setItem("masaz_v", VID); else VID = localStorage.getItem("masaz_v"); } catch (e) {}
+if (!VID || VID.length < 20) { fail("Nieprawidłowy link. Zeskanuj jeszcze raz kod QR z kartki."); throw new Error("no id"); }
+if (firebaseConfig.apiKey === "WKLEJ_TUTAJ") { fail("Aplikacja nie jest jeszcze skonfigurowana (brak kluczy Firebase)."); throw new Error("no config"); }
+const TOPIC = "masaz-" + VID;
+
+// --- tryb admina
+let isAdmin = false;
+const adminKey = params.get("admin");
+if (adminKey && crypto.subtle) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(adminKey));
+  isAdmin = [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("") === CONFIG.adminHash;
+}
+
+// --- Firebase
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const ref = doc(db, "vouchers", VID);
+let D = null, autoStopping = false, busy = false;
+
+async function notify(title, message, tags = "heart") {
+  if (isAdmin) return true; // nie powiadamiaj samego siebie
+  try {
+    const r = await fetch(CONFIG.ntfyServer, { method: "POST", body: JSON.stringify({ topic: TOPIC, title, message, tags: [tags], priority: 4 }) });
+    return r.ok;
+  } catch (e) { return false; }
+}
+
+function usedSec(d) { return (d.sessions || []).reduce((a, s) => a + (s.end - s.start) / 1000, 0); }
+function runSec(d) { return d.running ? Math.max(0, (Date.now() - d.running.start) / 1000) : 0; }
+function resvToday(d) { return d.reservation && d.reservation.date === todayStr() ? d.reservation : null; }
+
+async function tx(fn) {
+  if (busy) return; busy = true;
+  $("startBtn").disabled = $("stopBtn").disabled = true;
+  try { return await runTransaction(db, async t => { const s = await t.get(ref); return fn(t, s.data()); }); }
+  catch (e) { console.error(e); toast("Brak połączenia. Spróbuj jeszcze raz."); }
+  finally { busy = false; $("startBtn").disabled = $("stopBtn").disabled = false; }
+}
+
+async function start() {
+  const st = await tx((t, d) => { if (d.running) return null; const s = Date.now(); t.update(ref, { running: { start: s } }); return s; });
+  if (st) notify("Masaż się zaczął", "Start o " + timeOf(st) + ". Auto-stop najpóźniej o " + timeOf(st + CONFIG.autoStopSec * 1000) + ".", "hourglass_flowing_sand");
+}
+async function stop(auto = false) {
+  const res = await tx((t, d) => {
+    if (!d.running) return null;
+    const s = d.running.start, e = Math.min(Date.now(), s + CONFIG.autoStopSec * 1000);
+    const sessions = [...(d.sessions || []), { start: s, end: e }];
+    t.update(ref, { sessions, running: null, reservation: null });
+    return { len: (e - s) / 1000, left: CONFIG.totalSec - sessions.reduce((a, x) => a + (x.end - x.start) / 1000, 0) };
+  });
+  if (!res) return;
+  const leftTxt = res.left >= 0 ? "Zostało " + hms(res.left) + "." : "Pakiet wykorzystany (na kredyt " + dur(-res.left) + ").";
+  if (auto) notify("Auto-stop masażu", "Sesja przekroczyła 2 h i została zakończona. " + leftTxt, "warning");
+  else notify("Masaż zakończony", "Trwał " + dur(res.len) + ". " + leftTxt, "white_check_mark");
+}
+async function reserve() {
+  try {
+    await updateDoc(ref, { reservation: { date: todayStr(), at: Date.now(), notified: null } });
+    const ok = await notify("Rezerwacja masażu", "Dziś wieczorem! Zostało " + hms(CONFIG.totalSec - usedSec(D)) + ".", "calendar");
+    await updateDoc(ref, { "reservation.notified": ok });
+  } catch (e) { toast("Brak połączenia. Spróbuj jeszcze raz."); }
+}
+async function cancelResv() {
+  try { await updateDoc(ref, { reservation: null }); notify("Masaż odwołany", "Rezerwacja na dziś anulowana.", "x"); }
+  catch (e) { toast("Brak połączenia. Spróbuj jeszcze raz."); }
+}
+
+// --- renderowanie
+const ICON_MOON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+const ICON_HEART = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6z"/></svg>';
+const ICON_CLOCK = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const ICON_PHONE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+let lastKey = "";
+
+function hero(eye, title, lead, ded) { setText("hEye", eye); setText("hTitle", title); setText("hLead", lead); setText("ded", ded); }
+
+function tick() {
+  if (!D) return;
+  const used = usedSec(D), cur = runSec(D), left = CONFIG.totalSec - used - cur;
+  const expired = todayStr() > CONFIG.validUntil;
+  if (D.running && cur >= CONFIG.autoStopSec && !autoStopping) { autoStopping = true; stop(true).finally(() => autoStopping = false); }
+
+  if (!D.running && (CONFIG.totalSec - used <= 0 || expired)) { renderEnd(expired && CONFIG.totalSec - used > 0); return; }
+  show("vMain");
+  $("idleBox").classList.toggle("hide", !!D.running);
+  $("runBox").classList.toggle("hide", !D.running);
+
+  if (D.running) {
+    const credit = left < 0;
+    $("sessCard").classList.toggle("credit", credit);
+    $("sessCredit").classList.toggle("hide", !credit);
+    setText("pillTxt", credit ? "Masaż na kredyt" : "Masaż w toku");
+    setText("sessT", hms(cur));
+    if (credit) { setText("sessRem", "ponad pakiet: " + hms(-left)); $("sessRem").style.color = "var(--amber)"; }
+    else { setText("sessRem", "zostanie " + hms(left)); $("sessRem").style.color = ""; }
+    setText("sessAuto", "auto-stop najpóźniej o " + timeOf(D.running.start + CONFIG.autoStopSec * 1000));
+    if (credit) hero("Jeszcze chwilka", "Nie spieszymy się.", "Niektóre przyjemności nie znają limitów.", "Dla Ciebie, z miłością. J.");
+    else hero("Twoja chwila trwa", "Rozluźnij się.", "Resztą nie musisz się teraz przejmować.", "Oddychaj. To Twój czas.");
+  } else {
+    $("ring").setAttribute("stroke-dashoffset", (RING * (1 - Math.max(0, Math.min(1, left / CONFIG.totalSec)))).toFixed(2));
+    setText("leftBig", hms(left)); setText("miniBig", hms(left));
+    setText("leftSub", used === 0 ? "pełne pięć godzin" : "z " + hms(CONFIG.totalSec));
+    const r = resvToday(D);
+    const failed = r && r.notified === false;
+    if (r) hero("Mały plan na wieczór", "Już się cieszę.", failed ? "Rezerwacja jest zapisana, ale wiadomość nie dotarła." : r.notified ? "Twoja prośba dotarła tam, gdzie trzeba." : "Wysyłam wiadomość do J.…", failed ? "Czasem technologia potrzebuje pomocy." : "Wieczór tylko dla Ciebie. J.");
+    else hero("Twój osobisty prezent", "Voucher na masaż", "Pięć godzin tylko dla Ciebie. Bez pośpiechu.", "Dla Ciebie, z miłością. J.");
+  }
+}
+
+function renderIdle() {
+  if (!D || D.running) return;
+  const r = resvToday(D);
+  $("ringCard").classList.toggle("hide", !!r);
+  $("miniCard").classList.toggle("hide", !r);
+  $("resvBtn").classList.toggle("hide", !!r);
+  $("histBox").classList.toggle("hide", !!r);
+  const failed = r && r.notified === false;
+  $("startBtn").className = "btn " + (failed ? "ghost" : "primary") + " mt16";
+  const box = $("bookBox"); box.innerHTML = "";
+  if (!r) return;
+  const c = el("div", "card book" + (r.notified ? " ok" : ""));
+  const ic = el("span", "bookicon"); ic.innerHTML = ICON_MOON;
+  const tx_ = el("div"); tx_.style.flex = "1";
+  tx_.append(el("p", "t", "Zarezerwowane na dziś wieczór"), el("p", "s", r.notified ? "J. już wie. Przygotuj tylko wygodne miejsce." : failed ? "Zapisane w aplikacji." : "Wysyłam powiadomienie…"));
+  const cx = el("button", "linkbtn", "Odwołaj"); cx.onclick = cancelResv; tx_.append(cx);
+  c.append(ic, tx_); box.append(c);
+  if (failed) {
+    box.append(el("div", "notice", "Powiadomienie nie doszło – daj znać J.:"));
+    if (D.phone) {
+      const tel = "+48" + D.phone.replace(/\D/g, "").slice(-9);
+      const g = el("div", "two");
+      const a1 = el("a", "btn primary"); a1.href = "tel:" + tel; a1.innerHTML = ICON_PHONE; a1.append("Zadzwoń");
+      const a2 = el("a", "btn ghost", "SMS"); a2.href = "sms:" + tel + "?&body=" + encodeURIComponent("Rezerwuję masaż na dziś wieczór ❤️");
+      g.append(a1, a2); box.append(g);
+    }
+  }
+}
+
+function renderHist() {
+  const h = $("hist"); h.innerHTML = "";
+  const s = [...(D.sessions || [])].sort((a, b) => b.start - a.start);
+  setText("histCount", s.length ? s.length + " " + plural(s.length, "spotkanie", "spotkania", "spotkań") : "na dobry początek");
+  if (!s.length) { const e = el("div", "empty"); e.append("Jeszcze żadnego masażu.", el("br"), "Czas to zmienić."); h.append(e); return; }
+  s.forEach(x => { const r = el("div", "row"); r.append(el("span", "d", dateOf(x.start)), el("b", null, dur((x.end - x.start) / 1000))); h.append(r); });
+}
+
+function stat(label, value, extra) { const d = el("div", "stat" + (extra || "")); d.append(el("p", "l", label), el("p", "v", value)); return d; }
+
+function renderEnd(expired) {
+  show("vEnd");
+  const key = (expired ? "e" : "f") + (D.sessions || []).length + (D.moreRequested || "");
+  if (key === lastKey) return; lastKey = key;
+  const s = [...(D.sessions || [])].sort((a, b) => a.start - b.start);
+  const used = usedSec(D);
+  $("endArt").className = "art" + (expired ? " exp" : "");
+  $("endIcon").innerHTML = expired ? ICON_CLOCK : ICON_HEART;
+  const ep = $("endP"); ep.innerHTML = "";
+  if (expired) {
+    $("endEye").textContent = "Czasem czas ucieka"; $("endEye").style.color = "var(--rose)";
+    $("endT").innerHTML = "Voucher<br>wygasł";
+    const n = el("div", "notice"); n.style.cssText = "margin-top:18px;text-align:left;font-size:14px;line-height:1.5";
+    const b = el("b", null, hms(CONFIG.totalSec - used)); b.style.cssText = "font-weight:500;color:var(--ink)";
+    n.append("Ten voucher był ważny do " + VALID_TXT + ". Niewykorzystane ", b, " przepadło."); ep.append(n);
+    $("moreBtn").textContent = "Poproś o nowy voucher";
+    setText("ded", "Najważniejsze, że były nasze chwile. J.");
+  } else {
+    $("endEye").textContent = "Pięć godzin bliskości"; $("endEye").style.color = "";
+    $("endT").innerHTML = "Pakiet<br>wykorzystany";
+    const p = el("p", "italic", "Całe 5 godzin masażu za nami. Mam nadzieję, że było cudownie."); p.style.cssText = "margin:12px auto 0;max-width:300px;font-size:20px;line-height:1.3"; ep.append(p);
+    $("moreBtn").textContent = "Poproś o dokładkę";
+    setText("ded", "Dziękuję, że pozwoliłaś mi o Ciebie zadbać. J.");
+  }
+  const st = $("stats"); st.innerHTML = "";
+  const items = [stat("Liczba masaży", String(s.length)), stat("Łącznie", durShort(used))];
+  if (s.length) {
+    items.push(stat("Najdłuższy", durShort(Math.max(...s.map(x => (x.end - x.start) / 1000)))));
+    if (used > CONFIG.totalSec) { const c = stat("Na kredyt", durShort(used - CONFIG.totalSec)); c.lastChild.style.color = "var(--amber)"; items.push(c); }
+    items.push(stat("Pierwszy", dateOf(s[0].start)), stat("Ostatni", dateOf(s[s.length - 1].start)));
+  }
+  if (items.length % 2) items[items.length - 1].classList.add("wide");
+  st.append(...items);
+  $("moreBtn").classList.toggle("hide", !!D.moreRequested);
+  $("moreOk").textContent = D.moreRequested ? "Wysłane " + dateOf(D.moreRequested) + ". J. już wie. ♡" : "";
+}
+
+$("startBtn").onclick = start;
+$("stopBtn").onclick = () => stop(false);
+$("resvBtn").onclick = reserve;
+$("moreBtn").onclick = async () => {
+  const ok = await notify(todayStr() > CONFIG.validUntil ? "Prośba o nowy voucher" : "Prośba o dokładkę", "Pakiet masaży się skończył. Ktoś chce więcej!", "pray");
+  try { await updateDoc(ref, { moreRequested: Date.now() }); } catch (e) { toast("Brak połączenia. Spróbuj jeszcze raz."); return; }
+  if (!ok) toast("Nie udało się wysłać. Powiedz J. osobiście 😉");
+};
+
+// --- panel admina
+function renderAdmin() {
+  if (!isAdmin) return;
+  $("adminBox").classList.remove("hide");
+  const used = usedSec(D), r = resvToday(D);
+  const rows = [["Wykorzystane", hms(used) + " / " + hms(CONFIG.totalSec)], ["Sesja", D.running ? "Trwa od " + timeOf(D.running.start) : "Nie trwa"], ["Rezerwacja", r ? "Dziś wieczorem" + (r.notified === false ? " (ntfy nie doszedł)" : "") : "Brak"]];
+  if (D.moreRequested) rows.push(["Prośba o dokładkę", dateOf(D.moreRequested)]);
+  const st = $("aStatus"); st.innerHTML = "";
+  rows.forEach(([a, b]) => { const x = el("div", "row"); x.append(el("span", "d", a), el("b", null, b)); st.append(x); });
+  if (document.activeElement !== $("aPhone")) $("aPhone").value = D.phone || "";
+  $("aTopic").value = TOPIC;
+  $("aLink").value = location.origin + location.pathname + "?v=" + VID;
+  const box = $("aSess"); box.innerHTML = "";
+  const list = [...(D.sessions || [])].sort((a, b) => b.start - a.start);
+  if (!list.length) box.append(el("div", "small", "Brak sesji."));
+  list.forEach(x => {
+    const r_ = el("div", "row");
+    const label = dateOf(x.start) + " " + timeOf(x.start);
+    const a = el("span"); a.append(el("span", "d", label + " · "), dur((x.end - x.start) / 1000));
+    const del = el("button", "del", "Usuń");
+    del.onclick = () => { if (confirm("Usunąć sesję " + label + "?")) tx((t, d) => { const s = [...(d.sessions || [])]; const k = s.findIndex(y => y.start === x.start && y.end === x.end); if (k >= 0) s.splice(k, 1); t.update(ref, { sessions: s }); }); };
+    r_.append(a, del); box.append(r_);
+  });
+}
+$("aPhoneSave").onclick = async () => { try { await updateDoc(ref, { phone: $("aPhone").value.trim() }); toast("Zapisane"); } catch (e) { toast("Błąd zapisu"); } };
+$("aTest").onclick = async () => {
+  try { const r = await fetch(CONFIG.ntfyServer, { method: "POST", body: JSON.stringify({ topic: TOPIC, title: "Test vouchera", message: "Działa! Tak będą wyglądać powiadomienia.", tags: ["heart"] }) }); toast(r.ok ? "Wysłane – sprawdź ntfy" : "ntfy odrzucił wiadomość"); }
+  catch (e) { toast("Nie udało się połączyć z ntfy"); }
+};
+$("aCopy").onclick = async () => { try { await navigator.clipboard.writeText($("aLink").value); toast("Skopiowane"); } catch (e) { $("aLink").select(); toast("Zaznaczone – skopiuj ręcznie"); } };
+$("aAdd").onclick = () => {
+  const dt = $("aDate").value, m = parseInt($("aMin").value, 10);
+  if (!dt || !m || m < 1) { toast("Podaj datę i liczbę minut"); return; }
+  const s = new Date(dt + "T20:00:00").getTime();
+  tx((t, d) => { t.update(ref, { sessions: [...(d.sessions || []), { start: s, end: s + m * 60000 }] }); }).then(() => { $("aMin").value = ""; toast("Dodane"); });
+};
+$("aCancelRun").onclick = () => { if (confirm("Przerwać bieżącą sesję BEZ odejmowania czasu?")) tx((t, d) => t.update(ref, { running: null })); };
+$("aClearResv").onclick = () => tx((t, d) => t.update(ref, { reservation: null }));
+
+// --- nasłuch na zmiany w chmurze
+let loadTimer = setTimeout(() => { if (!D) fail("Nie mogę połączyć się z chmurą. Sprawdź internet i odśwież stronę."); }, 12000);
+onSnapshot(ref, async snap => {
+  if (!snap.exists()) {
+    try { await setDoc(ref, { created: Date.now(), sessions: [], running: null, reservation: null, phone: "", moreRequested: null }); }
+    catch (e) { fail("Nie mogę utworzyć vouchera w chmurze. Sprawdź reguły Firestore."); }
+    return;
+  }
+  clearTimeout(loadTimer);
+  D = snap.data();
+  lastKey = "";
+  // rezerwacja „w trakcie wysyłania” dłużej niż 15 s = traktuj jak nieudaną
+  if (D.reservation && D.reservation.notified == null && Date.now() - D.reservation.at > 15000) D.reservation.notified = false;
+  tick(); renderIdle(); renderHist(); renderAdmin();
+}, err => { console.error(err); fail("Błąd połączenia z chmurą: " + (err.code || err.message)); });
+
+setInterval(tick, 500);
+setInterval(() => { if (D) { if (D.reservation && D.reservation.notified == null && Date.now() - D.reservation.at > 15000) D.reservation.notified = false; renderIdle(); } }, 5000);
+</script>
+</body>
+</html>
