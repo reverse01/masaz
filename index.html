@@ -185,6 +185,7 @@
 
   <div class="grow"></div>
   <p class="ded" id="ded">Dla Ciebie, z miłością. J.</p>
+  <button class="linkbtn" id="soundBtn" style="margin:14px auto 0;font-size:12px;text-decoration:none;display:flex;align-items:center;gap:6px"></button>
 
   <div id="adminBox" class="admin hide">
     <div class="line" style="justify-content:space-between;align-items:baseline"><h2>Panel J.</h2><span class="cap">widok prywatny</span></div>
@@ -299,6 +300,7 @@ async function tx(fn) {
 
 async function start() {
   const st = await tx((t, d) => { if (d.running) return null; const s = Date.now(); t.update(ref, { running: { start: s } }); return s; });
+  if (st) harp(HARP_START, 0.11, 2.4);
   if (st) notify("Masaż się zaczął", "Start o " + timeOf(st) + ". Auto-stop najpóźniej o " + timeOf(st + CONFIG.autoStopSec * 1000) + ".", "hourglass_flowing_sand");
 }
 async function stop(auto = false) {
@@ -310,6 +312,7 @@ async function stop(auto = false) {
     return { len: (e - s) / 1000, left: CONFIG.totalSec - sessions.reduce((a, x) => a + (x.end - x.start) / 1000, 0) };
   });
   if (!res) return;
+  harp(HARP_STOP, 0.16, 2.8);
   const leftTxt = res.left >= 0 ? "Zostało " + hms(res.left) + "." : "Pakiet wykorzystany (na kredyt " + dur(-res.left) + ").";
   if (auto) notify("Auto-stop masażu", "Sesja przekroczyła 2 h i została zakończona. " + leftTxt, "warning");
   else notify("Masaż zakończony", "Trwał " + dur(res.len) + ". " + leftTxt, "white_check_mark");
@@ -325,6 +328,55 @@ async function cancelResv() {
   try { await updateDoc(ref, { reservation: null }); notify("Masaż odwołany", "Rezerwacja na dziś anulowana.", "x"); }
   catch (e) { toast("Brak połączenia. Spróbuj jeszcze raz."); }
 }
+
+// --- dźwięk harfy (generowany w przeglądarce, bez plików)
+let soundOn = true; try { soundOn = localStorage.getItem("masaz_sound") !== "0"; } catch (e) {}
+let actx = null, master = null;
+function unlockSound() {
+  if (!soundOn) return;
+  try {
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      master = actx.createGain(); master.gain.value = 0.55;
+      const verb = actx.createConvolver(), len = Math.floor(actx.sampleRate * 2.8), buf = actx.createBuffer(2, len, actx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+      verb.buffer = buf;
+      const wet = actx.createGain(); wet.gain.value = 0.32;
+      master.connect(actx.destination); master.connect(verb); verb.connect(wet); wet.connect(actx.destination);
+    }
+    if (actx.state === "suspended") actx.resume();
+  } catch (e) { actx = null; }
+}
+function pluck(f, t, decay, vol) {
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+  const lp = actx.createBiquadFilter(); lp.type = "lowpass";
+  lp.frequency.setValueAtTime(Math.min(9000, f * 7), t); lp.frequency.exponentialRampToValueAtTime(f * 1.6, t + decay);
+  [[1, "triangle", 1], [2, "sine", 0.32], [3, "sine", 0.12], [4.01, "sine", 0.05]].forEach(([m, type, a]) => {
+    const o = actx.createOscillator(), og = actx.createGain();
+    o.type = type; o.frequency.value = f * m; og.gain.value = a;
+    o.connect(og); og.connect(lp); o.start(t); o.stop(t + decay + 0.1);
+  });
+  lp.connect(g); g.connect(master);
+}
+const HARP_START = [261.63, 392.00, 523.25, 659.25, 783.99, 987.77];
+const HARP_STOP = [987.77, 783.99, 659.25, 523.25, 392.00, 261.63];
+function harp(notes, gap, decay) {
+  if (!soundOn || !actx) return;
+  try { const t0 = actx.currentTime + 0.05; notes.forEach((f, i) => pluck(f, t0 + i * gap, decay + i * 0.15, i === notes.length - 1 ? 0.2 : 0.15)); } catch (e) {}
+}
+function renderSoundBtn() {
+  $("soundBtn").innerHTML = soundOn
+    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg>Dźwięk harfy: włączony'
+    : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>Dźwięk harfy: wyłączony';
+}
+$("soundBtn").onclick = () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem("masaz_sound", soundOn ? "1" : "0"); } catch (e) {}
+  renderSoundBtn();
+  if (soundOn) { unlockSound(); harp([523.25, 783.99], 0.12, 1.8); }
+};
+renderSoundBtn();
 
 // --- renderowanie
 const ICON_MOON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
@@ -444,8 +496,8 @@ function renderEnd(expired) {
   $("moreOk").textContent = D.moreRequested ? "Wysłane " + dateOf(D.moreRequested) + ". J. już wie. ♡" : "";
 }
 
-$("startBtn").onclick = start;
-$("stopBtn").onclick = () => stop(false);
+$("startBtn").onclick = () => { unlockSound(); start(); };
+$("stopBtn").onclick = () => { unlockSound(); stop(false); };
 $("resvBtn").onclick = reserve;
 $("moreBtn").onclick = async () => {
   const ok = await notify(todayStr() > CONFIG.validUntil ? "Prośba o nowy voucher" : "Prośba o dokładkę", "Pakiet masaży się skończył. Ktoś chce więcej!", "pray");
