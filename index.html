@@ -278,10 +278,11 @@ const db = getFirestore(app);
 const ref = doc(db, "vouchers", VID);
 let D = null, autoStopping = false, busy = false;
 
-// wysyłka metodą GET /<temat>/publish (ta sama, co test z paska adresu) – bez blokady CORS
+// UWAGA: od 16.12.2026 ntfy.sh blokuje wysyłkę ze stron www – wynik musi być sprawdzany (bez no-cors),
+// żeby przy błędzie aplikacja pokazała przyciski Zadzwoń/SMS zamiast fałszywego „J. już wie”.
 async function sendNtfy(title, message, tags = "heart") {
   const q = new URLSearchParams({ title, message, tags, priority: "4" });
-  try { await fetch(CONFIG.ntfyServer + "/" + TOPIC + "/publish?" + q.toString(), { mode: "no-cors", cache: "no-store" }); return true; }
+  try { const r = await fetch(CONFIG.ntfyServer + "/" + TOPIC + "/publish?" + q.toString(), { cache: "no-store" }); return r.ok; }
   catch (e) { return false; }
 }
 async function notify(title, message, tags = "heart") {
