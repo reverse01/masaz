@@ -278,12 +278,15 @@ const db = getFirestore(app);
 const ref = doc(db, "vouchers", VID);
 let D = null, autoStopping = false, busy = false;
 
+// wysyłka metodą GET /<temat>/publish (ta sama, co test z paska adresu) – bez blokady CORS
+async function sendNtfy(title, message, tags = "heart") {
+  const q = new URLSearchParams({ title, message, tags, priority: "4" });
+  try { await fetch(CONFIG.ntfyServer + "/" + TOPIC + "/publish?" + q.toString(), { mode: "no-cors", cache: "no-store" }); return true; }
+  catch (e) { return false; }
+}
 async function notify(title, message, tags = "heart") {
   if (isAdmin) return true; // nie powiadamiaj samego siebie
-  try {
-    const r = await fetch(CONFIG.ntfyServer, { method: "POST", body: JSON.stringify({ topic: TOPIC, title, message, tags: [tags], priority: 4 }) });
-    return r.ok;
-  } catch (e) { return false; }
+  return sendNtfy(title, message, tags);
 }
 
 function usedSec(d) { return (d.sessions || []).reduce((a, s) => a + (s.end - s.start) / 1000, 0); }
@@ -531,8 +534,7 @@ function renderAdmin() {
 }
 $("aPhoneSave").onclick = async () => { try { await updateDoc(ref, { phone: $("aPhone").value.trim() }); toast("Zapisane"); } catch (e) { toast("Błąd zapisu"); } };
 $("aTest").onclick = async () => {
-  try { const r = await fetch(CONFIG.ntfyServer, { method: "POST", body: JSON.stringify({ topic: TOPIC, title: "Test vouchera", message: "Działa! Tak będą wyglądać powiadomienia.", tags: ["heart"] }) }); toast(r.ok ? "Wysłane – sprawdź ntfy" : "ntfy odrzucił wiadomość"); }
-  catch (e) { toast("Nie udało się połączyć z ntfy"); }
+  toast((await sendNtfy("Test vouchera", "Działa! Tak będą wyglądać powiadomienia.")) ? "Wysłane – sprawdź ntfy" : "Nie udało się połączyć z ntfy");
 };
 $("aCopy").onclick = async () => { try { await navigator.clipboard.writeText($("aLink").value); toast("Skopiowane"); } catch (e) { $("aLink").select(); toast("Zaznaczone – skopiuj ręcznie"); } };
 $("aAdd").onclick = () => {
