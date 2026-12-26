@@ -230,7 +230,7 @@ const CONFIG = {
   validUntil: "2027-12-31",      // po tej dacie niewykorzystany czas przepada
   autoStopSec: 2 * 3600,         // automatyczny stop po 2 godzinach
   adminHash: "ce0a4368acdd159a74221efc381c9632349f9721bb6ca996ceba6925656979d3",
-  ntfyServer: "https://ntfy.sh"
+  relayUrl: "https://listva.pl/masaz-relay/relay.php"  // pośrednik na Seohost -> ntfy.sh
 };
 /* ======================================================== */
 
@@ -278,12 +278,15 @@ const db = getFirestore(app);
 const ref = doc(db, "vouchers", VID);
 let D = null, autoStopping = false, busy = false;
 
-// UWAGA: od 16.12.2026 ntfy.sh blokuje wysyłkę ze stron www – wynik musi być sprawdzany (bez no-cors),
-// żeby przy błędzie aplikacja pokazała przyciski Zadzwoń/SMS zamiast fałszywego „J. już wie”.
+// Od 16.12.2026 ntfy.sh nie przyjmuje wiadomości wysłanych ze stron www, dlatego idą przez pośrednika
+// relay.php na listva.pl, który wysyła je do ntfy.sh jako serwer. Wynik jest sprawdzany:
+// przy błędzie aplikacja pokaże przyciski Zadzwoń/SMS, a nie fałszywe „J. już wie”.
 async function sendNtfy(title, message, tags = "heart") {
-  const q = new URLSearchParams({ title, message, tags, priority: "4" });
-  try { const r = await fetch(CONFIG.ntfyServer + "/" + TOPIC + "/publish?" + q.toString(), { cache: "no-store" }); return r.ok; }
-  catch (e) { return false; }
+  try {
+    const r = await fetch(CONFIG.relayUrl, { method: "POST", body: new URLSearchParams({ title, message, tags }), cache: "no-store" });
+    const j = await r.json().catch(() => ({}));
+    return r.ok && j.ok === true;
+  } catch (e) { return false; }
 }
 async function notify(title, message, tags = "heart") {
   if (isAdmin) return true; // nie powiadamiaj samego siebie
